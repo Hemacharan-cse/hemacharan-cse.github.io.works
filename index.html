@@ -1,0 +1,483 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MeloWorld | Music Without Borders</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #101018;
+    color: white;
+}
+
+header {
+    background: #191925;
+    padding: 20px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.logo {
+    font-size: 27px;
+    font-weight: bold;
+    color: #bd70ff;
+}
+
+.search {
+    padding: 12px;
+    width: 280px;
+    border-radius: 25px;
+    border: none;
+    outline: none;
+    background: #292938;
+    color: white;
+}
+
+.container {
+    padding: 30px 5%;
+    padding-bottom: 140px;
+}
+
+h2 {
+    margin: 25px 0 15px;
+}
+
+.languages {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.languages button {
+    background: #292938;
+    color: white;
+    padding: 12px 22px;
+    border: none;
+    border-radius: 20px;
+    cursor: pointer;
+}
+
+.languages button:hover {
+    background: #a34dff;
+}
+
+.songs {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 20px;
+}
+
+.song {
+    background: #1d1d2b;
+    padding: 15px;
+    border-radius: 15px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.song:hover {
+    transform: translateY(-5px);
+    background: #303044;
+}
+
+.cover {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 12px;
+    object-fit: cover;
+    margin-bottom: 10px;
+}
+
+.song h3 {
+    font-size: 16px;
+    margin-bottom: 5px;
+}
+
+.song p {
+    color: #aaa;
+    font-size: 13px;
+}
+
+.player {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    background: #20202e;
+    padding: 15px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    border-top: 1px solid #444;
+}
+
+.now-playing {
+    min-width: 130px;
+}
+
+.controls {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.controls button {
+    border: none;
+    background: none;
+    color: white;
+    font-size: 23px;
+    cursor: pointer;
+}
+
+.play {
+    background: #a34dff !important;
+    border-radius: 50%;
+    padding: 12px 17px;
+}
+
+.progress {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 35%;
+}
+
+input[type="range"] {
+    accent-color: #bd70ff;
+    cursor: pointer;
+    min-width: 50px;
+}
+
+#seek {
+    flex: 1;
+}
+
+#volume {
+    width: 90px;
+}
+
+@media(max-width: 600px) {
+    .player {
+        justify-content: center;
+    }
+    .progress {
+        width: 100%;
+        order: 3;
+    }
+    header {
+        justify-content: center;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">🎧 MeloWorld</div>
+    <input type="text" class="search"
+    id="search" placeholder="Search songs, artists, languages...">
+</header>
+
+<div class="container">
+
+    <h1>Music Without Borders 🌍</h1>
+    <p style="color:#aaa;margin-top:10px">
+        Discover music from every corner of the world.
+    </p>
+
+    <h2>Choose Your Language</h2>
+
+    <div class="languages">
+        <button onclick="filterLanguage('All')">All</button>
+        <button onclick="filterLanguage('Hindi')">Hindi</button>
+        <button onclick="filterLanguage('English')">English</button>
+        <button onclick="filterLanguage('Telugu')">Telugu</button>
+        <button onclick="filterLanguage('Tamil')">Tamil</button>
+        <button onclick="filterLanguage('Punjabi')">Punjabi</button>
+        <button onclick="filterLanguage('Korean')">Korean</button>
+        <button onclick="filterLanguage('Spanish')">Spanish</button>
+    </div>
+
+    <h2>🔥 Explore Music</h2>
+
+    <div class="songs" id="songList"></div>
+
+    <h2>❤️ Your Favourite Songs</h2>
+    <div class="songs" id="favorites"></div>
+
+</div>
+
+<div class="player">
+
+    <div class="now-playing">
+        <strong id="currentTitle">Select a song</strong>
+        <p id="currentArtist" style="color:#aaa;font-size:13px">
+            MeloWorld
+        </p>
+    </div>
+
+    <div class="controls">
+        <button onclick="previousSong()">⏮</button>
+        <button class="play" id="playBtn" onclick="togglePlay()">▶</button>
+        <button onclick="nextSong()">⏭</button>
+    </div>
+
+    <div class="progress">
+        <span id="currentTime">0:00</span>
+        <input type="range" id="seek" min="0" max="100" value="0">
+        <span id="duration">0:00</span>
+    </div>
+
+    <div>
+        🔊
+        <input type="range" id="volume"
+        min="0" max="1" step="0.01" value="0.7">
+    </div>
+
+</div>
+
+<audio id="audio"></audio>
+
+<script>
+
+// Music database
+// Add licensed or royalty-free audio URLs here.
+
+const songs = [
+{
+title:"Acoustic Breeze",
+artist:"Benjamin Tissot",
+language:"English",
+cover:"https://picsum.photos/300?random=1",
+url:"https://www.bensound.com/bensound-music/bensound-acousticbreeze.mp3"
+},
+{
+title:"Creative Minds",
+artist:"Benjamin Tissot",
+language:"English",
+cover:"https://picsum.photos/300?random=2",
+url:"https://www.bensound.com/bensound-music/bensound-creativeminds.mp3"
+},
+{
+title:"Energy",
+artist:"Benjamin Tissot",
+language:"English",
+cover:"https://picsum.photos/300?random=3",
+url:"https://www.bensound.com/bensound-music/bensound-energy.mp3"
+},
+{
+title:"Little Idea",
+artist:"Benjamin Tissot",
+language:"English",
+cover:"https://picsum.photos/300?random=4",
+url:"https://www.bensound.com/bensound-music/bensound-littleidea.mp3"
+},
+{
+title:"Ukulele",
+artist:"Benjamin Tissot",
+language:"English",
+cover:"https://picsum.photos/300?random=5",
+url:"https://www.bensound.com/bensound-music/bensound-ukulele.mp3"
+}
+];
+
+let currentIndex = 0;
+let currentSongs = [...songs];
+let favorites = [];
+
+const audio = document.getElementById("audio");
+
+// Display songs
+function displaySongs(list) {
+
+    const container = document.getElementById("songList");
+    container.innerHTML = "";
+
+    list.forEach(song => {
+
+        const index = songs.indexOf(song);
+
+        container.innerHTML += `
+        <div class="song" onclick="playSong(${index})">
+            <img class="cover" src="${song.cover}" alt="Album cover">
+            <h3>${song.title}</h3>
+            <p>${song.artist}</p>
+            <p>${song.language}</p>
+            <button onclick="event.stopPropagation(); toggleFavorite(${index})"
+            style="background:none;border:none;color:#ff5b9a;
+            font-size:20px;cursor:pointer;margin-top:8px">
+            ${favorites.includes(song) ? "❤️" : "♡"}
+            </button>
+        </div>`;
+    });
+}
+
+// Play song
+function playSong(index) {
+
+    if (!songs[index]) return;
+
+    currentIndex = index;
+
+    audio.src = songs[index].url;
+    audio.play().catch(() => {
+        alert("This audio could not be played. Try another track.");
+    });
+
+    document.getElementById("currentTitle").textContent =
+    songs[index].title;
+
+    document.getElementById("currentArtist").textContent =
+    songs[index].artist;
+
+    document.getElementById("playBtn").textContent = "⏸";
+}
+
+// Play / Pause
+function togglePlay() {
+
+    if (!audio.src) {
+        playSong(currentIndex);
+        return;
+    }
+
+    if (audio.paused) {
+        audio.play();
+        document.getElementById("playBtn").textContent = "⏸";
+    } else {
+        audio.pause();
+        document.getElementById("playBtn").textContent = "▶";
+    }
+}
+
+// Next song
+function nextSong() {
+    currentIndex = (currentIndex + 1) % songs.length;
+    playSong(currentIndex);
+}
+
+// Previous song
+function previousSong() {
+    currentIndex = (currentIndex - 1 + songs.length) % songs.length;
+    playSong(currentIndex);
+}
+
+// Automatically play next song
+audio.addEventListener("ended", nextSong);
+
+// Update progress
+audio.addEventListener("timeupdate", () => {
+
+    if (audio.duration) {
+        document.getElementById("seek").value =
+        (audio.currentTime / audio.duration) * 100;
+
+        document.getElementById("currentTime").textContent =
+        formatTime(audio.currentTime);
+
+        document.getElementById("duration").textContent =
+        formatTime(audio.duration);
+    }
+});
+
+// Seek
+document.getElementById("seek").addEventListener("input", e => {
+    if (audio.duration) {
+        audio.currentTime = (e.target.value / 100) * audio.duration;
+    }
+});
+
+// Volume
+document.getElementById("volume").addEventListener("input", e => {
+    audio.volume = e.target.value;
+});
+
+audio.volume = 0.7;
+
+// Time format
+function formatTime(time) {
+    if (!Number.isFinite(time)) return "0:00";
+    let min = Math.floor(time / 60);
+    let sec = Math.floor(time % 60);
+    return min + ":" + String(sec).padStart(2, "0");
+}
+
+// Language filter
+function filterLanguage(language) {
+
+    currentSongs = language === "All"
+    ? [...songs]
+    : songs.filter(song => song.language === language);
+
+    displaySongs(currentSongs);
+}
+
+// Search
+document.getElementById("search").addEventListener("input", e => {
+
+    const value = e.target.value.toLowerCase();
+
+    const result = songs.filter(song =>
+        song.title.toLowerCase().includes(value) ||
+        song.artist.toLowerCase().includes(value) ||
+        song.language.toLowerCase().includes(value)
+    );
+
+    displaySongs(result);
+});
+
+// Favorites
+function toggleFavorite(index) {
+
+    const song = songs[index];
+
+    if (favorites.includes(song)) {
+        favorites = favorites.filter(s => s !== song);
+    } else {
+        favorites.push(song);
+    }
+
+    displaySongs(currentSongs);
+    displayFavorites();
+}
+
+function displayFavorites() {
+
+    const container = document.getElementById("favorites");
+    container.innerHTML = "";
+
+    favorites.forEach(song => {
+
+        const index = songs.indexOf(song);
+
+        container.innerHTML += `
+        <div class="song" onclick="playSong(${index})">
+            <img class="cover" src="${song.cover}" alt="Album cover">
+            <h3>${song.title}</h3>
+            <p>${song.artist}</p>
+        </div>`;
+    });
+}
+
+// Initial display
+displaySongs(songs);
+displayFavorites();
+
+</script>
+
+</body>
+</html>
